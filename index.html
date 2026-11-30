@@ -812,18 +812,10 @@ function renderCharts(){
   const maxGroup=teams.length?Math.max(...own,...transfer,...beTransferred):0;
   const singleLabelOpts={color:'#1B3A63',font:{weight:'700',size:12},clamp:true,clip:false,display:c=>c.dataset.data[c.dataIndex]>0};
   const groupLabelOpts={color:'#1B3A63',font:{weight:'700',size:11},clamp:true,clip:false,anchor:'end',align:'top',offset:2,display:c=>c.dataset.data[c.dataIndex]>0};
-  const qaSegmentAnchor=(ctx)=>{
-    const i=ctx.dataIndex;
-    const value=Number(ctx.dataset.data[i]||0);
-    const total=qaTotals[i]||0;
-    return total===value ? 'end' : 'center';
-  };
-  const qaSegmentAlign=(ctx)=>{
-    const i=ctx.dataIndex;
-    const value=Number(ctx.dataset.data[i]||0);
-    const total=qaTotals[i]||0;
-    return total===value ? 'top' : 'center';
-  };
+  // Segment value labels always sit at the center of their block (including single-segment bars);
+  // the total label is drawn separately above the bar.
+  const qaSegmentAnchor=()=>'center';
+  const qaSegmentAlign=()=>'center';
   const qaTotalDisplay=(ctx)=>{
     const i=ctx.dataIndex;
     const total=qaTotals[i]||0;
