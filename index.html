@@ -411,6 +411,7 @@ input:disabled,select:disabled,textarea:disabled{background:#F2F4F6;color:var(--
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 <script>
@@ -950,6 +951,151 @@ function updateTabletSelectPlaceholder(el){
     el.addEventListener('change',()=>updateTabletSelectPlaceholder(el));
   }
 });
+
+// ===== Export Excel: "QA Tablet List" =====
+const EXPORT_LOGO='data:image/png;base64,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';
+// Vị trí = team đang giữ máy. Nếu máy đang Transfer thì lấy team ghi trong ngoặc ở ô "x" gần nhất.
+function exportLocation(t){
+  if(t.status==='Transfer'){
+    const dates=(state.logDates||[]).slice().sort().reverse();
+    for(const d of dates){
+      const cell=String(state.logGrid[t.code+'|'+d]||'');
+      const flags=cell.match(/\b[ox]\b/gi);
+      if(!flags)continue;
+      if(flags[flags.length-1].toLowerCase()!=='x')break;
+      const m=cell.match(/\(([^)]+)\)/);
+      if(m&&m[1].trim())return normalizeTeamText(m[1].trim());
+    }
+  }
+  return t.team||'';
+}
+function loadExportImage(src){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    if(!src.startsWith('data:'))img.crossOrigin='anonymous';
+    const timer=setTimeout(()=>reject(new Error('Image timeout')),15000);
+    img.onload=()=>{clearTimeout(timer);resolve(img);};
+    img.onerror=()=>{clearTimeout(timer);reject(new Error('Image load failed'));};
+    img.src=src;
+  });
+}
+// Trả về ảnh dạng JPEG base64 để nhúng vào Excel (thu nhỏ cho file nhẹ).
+async function getExportPhoto(src){
+  const sources=[src];
+  // Link Google Drive thường bị chặn CORS -> thử thêm link lh3.
+  const m=String(src).match(/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]{20,})/);
+  if(m)sources.unshift('https://lh3.googleusercontent.com/d/'+m[1]+'=w600');
+  // Dự phòng: nhờ Apps Script đọc ảnh rồi trả về base64 (cần hàm getImageBase64).
+  if(!String(src).startsWith('data:'))sources.push(null);
+  for(let s of sources){
+    try{
+      if(s===null)s=await gsRun('getImageBase64',src);
+      const img=await loadExportImage(s);
+      const scale=Math.min(1,500/Math.max(img.naturalWidth,img.naturalHeight));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      return {data:canvas.toDataURL('image/jpeg',0.9),width:canvas.width,height:canvas.height};
+    }catch(err){console.warn('Export photo:',String(s||src).slice(0,100),err);}
+  }
+  return null;
+}
+async function exportExcel(){
+  if(typeof ExcelJS==='undefined')return alert('Chưa tải được thư viện Excel. Vui lòng kiểm tra mạng và tải lại trang.');
+  const tablets=state.tablets||[];
+  if(!tablets.length)return alert('No tablet records to export.');
+  const btn=$('btnExport'),label=btn.textContent;
+  btn.disabled=true;btn.textContent='Exporting...';
+  try{
+    const wb=new ExcelJS.Workbook();
+    const ws=wb.addWorksheet('QA Tablet List',{
+      views:[{state:'frozen',ySplit:3,showGridLines:false}],
+      pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,
+        horizontalCentered:true,printTitlesRow:'1:3',
+        margins:{left:0.3,right:0.3,top:0.4,bottom:0.4,header:0.2,footer:0.2}}
+    });
+    const widths=[5,18,23,18,18,18,18,18];
+    widths.forEach((w,i)=>ws.getColumn(i+1).width=w);
+    const font=(o)=>Object.assign({name:'Arial',size:10},o||{});
+
+    // Dòng 1-2: tiêu đề, ngày cập nhật, logo
+    ws.mergeCells('A1:H1');
+    ws.getCell('A1').value='QA Tablet List';
+    ws.getCell('A1').font=font({size:14,bold:true});
+    ws.getCell('A1').alignment={horizontal:'center',vertical:'middle'};
+    ws.getRow(1).height=24;
+    ws.mergeCells('A2:C2');
+    const now=new Date();
+    const month=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()];
+    ws.getCell('A2').value=`Updated: ${month} ${String(now.getDate()).padStart(2,'0')}, ${now.getFullYear()}`;
+    ws.getCell('A2').font=font({italic:true,size:9});
+    ws.getCell('A2').alignment={vertical:'bottom'};
+    ws.getRow(2).height=18;
+    const logoId=wb.addImage({base64:EXPORT_LOGO,extension:'png'});
+    ws.addImage(logoId,{tl:{col:7.15,row:0.1},ext:{width:110,height:44},editAs:'oneCell'});
+
+    // Dòng 3: tiêu đề cột
+    const thin={style:'thin',color:{argb:'FF808080'}};
+    const border={top:thin,left:thin,bottom:thin,right:thin};
+    const header=ws.getRow(3);
+    header.values=['No','Brand','Model','Photo',"Q'ty",'Purpose','Status','Location'];
+    header.height=22;
+    header.eachCell(c=>{
+      c.font=font({bold:true});
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFBDD7EE'}};
+      c.alignment={horizontal:'center',vertical:'middle'};
+      c.border=border;
+    });
+
+    // Dữ liệu
+    // Tải ảnh theo đợt 5 ảnh để không vượt giới hạn chạy đồng thời của Apps Script.
+    const photos=[];
+    for(let i=0;i<tablets.length;i+=5){
+      photos.push(...await Promise.all(tablets.slice(i,i+5).map(t=>t.image?getExportPhoto(t.image):null)));
+    }
+    let missing=0;
+    const ROW_PT=72, CELL_W=18*7+5, CELL_H=ROW_PT*4/3;
+    tablets.forEach((t,i)=>{
+      const rowNo=4+i,row=ws.getRow(rowNo),photo=photos[i];
+      if(t.image&&!photo)missing++;
+      row.values=[i+1,t.brand||'',String(t.model||'').replace(/\s*\(/,'\n('),
+        photo?'':(t.image?'Photo unavailable':'No photo'),'01',t.purpose||'',
+        t.status==='Transfer'?'Transfer':'Active',exportLocation(t)];
+      row.height=ROW_PT;
+      for(let col=1;col<=8;col++){
+        const c=row.getCell(col);
+        c.font=font({bold:col===8});
+        c.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+        c.border=border;
+      }
+      if(photo){
+        const fit=Math.min((CELL_W-10)/photo.width,(CELL_H-8)/photo.height);
+        const w=photo.width*fit,h=photo.height*fit;
+        ws.addImage(wb.addImage({base64:photo.data,extension:'jpeg'}),{
+          tl:{col:3+(CELL_W-w)/2/CELL_W,row:rowNo-1+(CELL_H-h)/2/CELL_H},
+          ext:{width:w,height:h},editAs:'oneCell'});
+      }
+    });
+
+    const buffer=await wb.xlsx.writeBuffer();
+    const url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=`QA_Tablet_List_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.xlsx`;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    showToast(missing?`⚠ Đã xuất Excel, ${missing} ảnh không tải được`:'✓ Đã xuất Excel');
+  }catch(err){
+    console.error(err);
+    alert('Export Excel failed: '+err.message);
+  }finally{
+    btn.disabled=false;btn.textContent=label;
+  }
+}
+$('btnExport').onclick=exportExcel;
 
 </script>
 </body>
